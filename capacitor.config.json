@@ -1,0 +1,8 @@
+{
+  "appId": "com.mergifystudios.puzzleforgestudio",
+  "appName": "PuzzleForgeStudio",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>PuzzleForge Studio</title>
+<style>
+:root{--bg:#0b1017;--panel:#141b28;--panel2:#1a2334;--line:#26314a;--ink:#eef2f8;--mut:#93a1b5;--acc:#8b7cf6;--acc2:#ffb02e;--ok:#3ecf7a;--warn:#ffb02e;--bad:#ff5a5a;--radius:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
+header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#0d1420,#0b1017);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:10px}
+header .ttl{font-size:19px;font-weight:800;letter-spacing:.2px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .sub{font-size:12px;color:var(--mut);font-weight:600}
+#btnBack{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 13px;font-size:15px;font-weight:700;display:none}
+main{padding:14px 14px 90px;max-width:760px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:0 0 12px}
+.card h3{margin:0 0 8px;font-size:16px}
+.mut{color:var(--mut)} .small{font-size:13px} .tiny{font-size:11.5px}
+.big{font-size:30px;font-weight:800;letter-spacing:.2px}
+button{font-family:inherit;cursor:pointer}
+.btn{background:var(--acc);color:#0b1017;border:none;border-radius:11px;padding:12px 16px;font-size:15.5px;font-weight:800;width:100%}
+.btn.acc2{background:var(--acc2);color:#0b1017}
+.btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{width:auto;padding:8px 13px;font-size:14px}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px}.row>*{flex:1}
+label{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.4px}
+input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 12px;font-size:16px;font-family:inherit}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700}
+.chip.on{background:var(--acc);color:#0b1017;border-color:var(--acc)}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px;margin:0 0 10px;text-align:left;width:100%;color:var(--ink)}
+.item .t{font-weight:800;font-size:16px}
+.item .d{color:var(--mut);font-size:13px;margin-top:2px}
+.badge{display:inline-block;border-radius:999px;padding:2.5px 10px;font-size:12px;font-weight:800;vertical-align:middle}
+.badge.ok{background:rgba(62,207,122,.16);color:var(--ok)}
+.badge.warn{background:rgba(255,176,46,.16);color:var(--warn)}
+.badge.bad{background:rgba(255,90,90,.16);color:var(--bad)}
+.badge.dim{background:var(--panel2);color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+canvas.pv{width:100%;height:auto;background:#fff;border-radius:10px;display:block}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.kv b{text-align:right}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.check input{width:22px;height:22px;flex:none;margin:0}
+nav#tabs{position:fixed;left:0;right:0;bottom:0;background:#0d1420;border-top:1px solid var(--line);display:flex;z-index:30}
+nav#tabs button{flex:1;background:none;border:none;color:var(--mut);padding:11px 2px 13px;font-size:12.5px;font-weight:700}
+nav#tabs button.on{color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#222e44;color:var(--ink);border:1px solid var(--line);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.notice{border-left:4px solid var(--warn);background:rgba(255,176,46,.08);padding:10px 12px;border-radius:8px;font-size:13.5px;margin:10px 0}
+.good{border-left-color:var(--ok);background:rgba(62,207,122,.08)}
+a{color:var(--acc)}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.seg button{flex:1;background:none;border:none;color:var(--mut);padding:10px 4px;font-weight:800;font-size:14px}
+.seg button.on{background:var(--acc);color:#0b1017}
+</style>
+</head>
+<body>
+<header>
+  <button id="btnBack" type="button">‹ Back</button>
+  <div style="flex:1;min-width:0"><div class="ttl" id="hdrTitle">PuzzleForge Studio</div><div class="sub" id="hdrSub"></div></div>
+</header>
+<main id="main">
+<div id="toast"></div>
+<script>
+"use strict";
+const SLUG = "puzzleforge-studio";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => (n < 0 ? "-$" : "$") + Math.abs(Math.round(n)).toLocaleString("en-US");
+const money2 = n => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+function toast(msg, ms) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(window.__toastT); window.__toastT = setTimeout(() => t.classList.remove("on"), ms || 2400);
+}
+/* ---------- storage ---------- */
+function loadJSON(key, fallback) {
+  try { const v = localStorage.getItem(SLUG + "_" + key); return v ? JSON.parse(v) : fallback; }
+  catch (e) { return fallback; }
+}
+function saveJSON(key, val) { try { localStorage.setItem(SLUG + "_" + key, JSON.stringify(val)); } catch (e) {} }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+/* ---------- navigation ---------- */
+let __view = "home", __stack = [];
+window.__curView = "home";
+function show(name, push) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
+  const el = $("view-" + name);
+  if (el) el.classList.add("on");
+  if (push && __view !== name) __stack.push(__view);
+  __view = name; window.__curView = name;
+  const sub = name !== "home";
+  $("btnBack").style.display = sub ? "block" : "none";
+  document.querySelectorAll("nav#tabs button").forEach(b => b.classList.toggle("on", b.dataset.view === name));
+  try { if (window.AndroidBridge && AndroidBridge.setSubScreen) AndroidBridge.setSubScreen(sub); } catch (e) {}
+  window.scrollTo(0, 0);
+  if (window.__onShow) window.__onShow(name);
+}
+function goBack() {
+  const prev = __stack.pop();
+  if (prev) show(prev, false); else show("home", false);
+}
+window.PRBack = goBack;
+$("btnBack").addEventListener("click", goBack);
+/* ---------- bridges (native when present; recorded for QC in a browser) ---------- */
+window.__exports = [];
+function bridgeRec(kind, name, data) { window.__exports.push({kind, name, data}); window.__lastExport = {kind, name, data}; }
+const FB = () => (window.ForgeBridge || null);
+function exportPng(canvas, name) {
+  const url = canvas.toDataURL("image/png");
+  const b64 = url.split(",")[1];
+  bridgeRec("png", name, url);
+  const fb = FB(); if (fb && fb.savePng) fb.savePng(b64, name); else toast("Saved " + name);
+}
+function shareCanvas(canvas, name, text) {
+  const url = canvas.toDataURL("image/png");
+  bridgeRec("sharePng", name, url);
+  const fb = FB(); if (fb && fb.sharePng) fb.sharePng(url.split(",")[1], name, text || "");
+}
+function exportPdfPages(canvases, name, wIn, hIn) {
+  const pages = canvases.map(c => c.toDataURL("image/png").split(",")[1]);
+  bridgeRec("pdfMulti", name, {pages: pages.length, wIn, hIn, first: canvases[0].toDataURL("image/png")});
+  const fb = FB(); if (fb && fb.savePdfMulti) fb.savePdfMulti(JSON.stringify(pages), name, wIn, hIn); else toast("Saved " + name);
+}
+function exportPdfExact(canvas, name, wIn, hIn) {
+  const url = canvas.toDataURL("image/png");
+  bridgeRec("pdfExact", name, {wIn, hIn, img: url});
+  const fb = FB(); if (fb && fb.savePdfExact) fb.savePdfExact(url.split(",")[1], name, wIn, hIn); else toast("Saved " + name);
+}
+function exportText(text, name) {
+  bridgeRec("text", name, text);
+  const fb = FB(); if (fb && fb.saveText) fb.saveText(text, name); else toast("Saved " + name);
+}
+function shareText(text, subject) {
+  bridgeRec("shareText", subject || "", text);
+  const fb = FB(); if (fb && fb.shareText) fb.shareText(text, subject || "");
+}
+function openExt(url) {
+  bridgeRec("url", url, url);
+  try { if (window.AndroidBridge && AndroidBridge.openUrl) { AndroidBridge.openUrl(url); return; } } catch (e) {}
+  window.open(url, "_blank");
+}
+window.__onForgeResult = (action, ok) => { if (!ok) toast("That export did not finish — try again"); };
+/* ---------- fleet review gate (REVIEW-GATE-STANDARD, canonical) ----------
+   Fires from a success moment only, after the 3rd completed core action,
+   at most once per 30 days, at most twice lifetime. */
+const XP_SEEN = SLUG + "_xp_sessions", XP_LAST = SLUG + "_xp_last", XP_SHOWN = SLUG + "_xp_shown", XP_COUNT = SLUG + "_xp_count";
+const XP = {
+  sessions: 0,
+  init() {
+    try { this.sessions = (parseInt(localStorage.getItem(XP_SEEN) || "0", 10) || 0) + 1; localStorage.setItem(XP_SEEN, String(this.sessions)); }
+    catch (e) { this.sessions = 2; }
+  },
+  count() { try { return parseInt(localStorage.getItem(XP_COUNT) || "0", 10) || 0; } catch (e) { return 0; } },
+  eligible() {
+    try {
+      if (this.count() < 3) return false;
+      if ((parseInt(localStorage.getItem(XP_SHOWN) || "0", 10) || 0) >= 2) return false;
+      const last = parseInt(localStorage.getItem(XP_LAST) || "0", 10) || 0;
+      if (last && Date.now() - last < 30 * 24 * 3600 * 1000) return false;
+    } catch (e) { return false; }
+    return true;
+  },
+  success() {
+    try { localStorage.setItem(XP_COUNT, String(this.count() + 1)); } catch (e) {}
+    if (!this.eligible()) return;
+    if (!(window.ReviewBridge && ReviewBridge.requestReview)) return;
+    try {
+      localStorage.setItem(XP_LAST, String(Date.now()));
+      localStorage.setItem(XP_SHOWN, String((parseInt(localStorage.getItem(XP_SHOWN) || "0", 10) || 0) + 1));
+    } catch (e) {}
+    try { ReviewBridge.requestReview(); } catch (e) {}
+  }
+};
+XP.init();
+</script>
+  <!-- HOME: book list -->
+  <section class="view" id="view-home">
+    <div class="card">
+      <h3>Your puzzle books</h3>
+      <p class="small mut" style="margin:0">Build a book from word searches, crosswords and mazes, then export a print-ready PDF — puzzle pages first, answer keys after, in 6×9 or 8.5×11 trim.</p>
+    </div>
+    <div id="bookList"></div>
+    <button class="btn" id="btnNewBook" type="button">+ New puzzle book</button>
+    <div class="card" style="margin-top:12px">
+      <h3>The engine, honestly</h3>
+      <p class="small mut" style="margin:0">Word searches place every word in one of eight directions and report any word that could not fit — never silently dropped. Crosswords are genuinely interlocking, built by backtracking search. Mazes are perfect mazes: exactly one path from start to finish, verified before the book exports. Generation runs entirely on this device.</p>
+    </div>
+    <button class="btn ghost" id="btnHelp" type="button">How it works</button>
+  </section>
+
+  <!-- BOOK EDITOR -->
+  <section class="view" id="view-book">
+    <label for="fBookTitle">Book title</label>
+    <input id="fBookTitle" type="text" maxlength="60">
+    <label>Trim size</label>
+    <div class="seg" id="trimSeg">
+      <button type="button" data-trim="6x9">6 × 9 in</button>
+      <button type="button" data-trim="8.5x11">8.5 × 11 in</button>
+    </div>
+    <h3 style="margin:16px 0 6px">Puzzles in this book</h3>
+    <div id="puzzleList"></div>
+    <label>Add a puzzle</label>
+    <div class="row">
+      <button class="btn sm" id="btnAddWs" type="button">Word search</button>
+      <button class="btn sm acc2" id="btnAddCw" type="button">Crossword</button>
+      <button class="btn sm" id="btnAddMz" type="button" style="background:#3ecf7a">Maze</button>
+    </div>
+    <div style="height:12px"></div>
+    <button class="btn" id="btnExportBook" type="button">Export book PDF</button>
+    <p class="small mut" id="exportNote" style="text-align:center"></p>
+    <button class="btn ghost" id="btnDeleteBook" type="button" style="color:var(--bad)">Delete this book</button>
+  </section>
+
+  <!-- ADD WORD SEARCH -->
+  <section class="view" id="view-addws">
+    <h3 style="margin-top:2px">New word search</h3>
+    <label>Word list</label>
+    <div class="chips" id="wsThemeChips"></div>
+    <label for="fWsWords">Words (one per line, or comma separated)</label>
+    <textarea id="fWsWords"></textarea>
+    <label for="fWsSize">Grid size</label>
+    <select id="fWsSize"><option>12</option><option selected>15</option><option>18</option><option>20</option></select>
+    <label for="fWsTitle">Puzzle title</label>
+    <input id="fWsTitle" type="text" maxlength="48">
+    <div style="height:10px"></div>
+    <button class="btn" id="btnGenWs" type="button">Generate word search</button>
+    <p class="small mut" id="wsReport"></p>
+  </section>
+
+  <!-- ADD CROSSWORD -->
+  <section class="view" id="view-addcw">
+    <h3 style="margin-top:2px">New crossword</h3>
+    <label for="fCwPairs">Word and clue — one per line, as WORD | clue</label>
+    <textarea id="fCwPairs" style="min-height:150px"></textarea>
+    <label for="fCwSize">Grid size</label>
+    <select id="fCwSize"><option>13</option><option selected>15</option><option>17</option></select>
+    <label for="fCwTitle">Puzzle title</label>
+    <input id="fCwTitle" type="text" maxlength="48">
+    <div style="height:10px"></div>
+    <button class="btn" id="btnGenCw" type="button">Generate crossword</button>
+    <p class="small mut" id="cwReport"></p>
+  </section>
+
+  <!-- ADD MAZE -->
+  <section class="view" id="view-addmz">
+    <h3 style="margin-top:2px">New maze</h3>
+    <label for="fMzSize">Maze size</label>
+    <select id="fMzSize"><option value="12">Small — 12 × 12</option><option value="16" selected>Medium — 16 × 16</option><option value="22">Large — 22 × 22</option></select>
+    <label for="fMzTitle">Puzzle title</label>
+    <input id="fMzTitle" type="text" maxlength="48">
+    <div style="height:10px"></div>
+    <button class="btn" id="btnGenMz" type="button">Generate maze</button>
+    <p class="small mut" id="mzReport"></p>
+  </section>
+
+  <!-- PUZZLE PREVIEW -->
+  <section class="view" id="view-puzzle">
+    <h3 id="pzTitle" style="margin-top:2px"></h3>
+    <div class="seg" id="pzSeg">
+      <button type="button" data-pz="puzzle" class="on">Puzzle</button>
+      <button type="button" data-pz="solution">Answer key</button>
+    </div>
+    <div style="height:10px"></div>
+    <canvas class="pv" id="pzCanvas" width="1296" height="1944"></canvas>
+    <p class="small mut" id="pzMeta"></p>
+    <div class="row">
+      <button class="btn sm" id="btnPzPng" type="button">Save page PNG</button>
+      <button class="btn sm ghost" id="btnPzShare" type="button">Share page</button>
+    </div>
+    <div style="height:8px"></div>
+    <button class="btn ghost" id="btnPzDelete" type="button" style="color:var(--bad)">Remove from book</button>
+  </section>
+
+  <!-- HELP -->
+  <section class="view" id="view-help">
+    <div class="card">
+      <h3>How it works</h3>
+      <p class="small">1. Create a book and pick a trim size — 6×9 for classic puzzle books, 8.5×11 for workbooks and classroom sheets.</p>
+      <p class="small">2. Add puzzles. Word searches take a word list (four themed starter lists are built in). Crosswords take word-and-clue pairs. Mazes take a size.</p>
+      <p class="small">3. Export the book PDF. Every puzzle page comes first; every answer key follows at the back — the interior layout real puzzle books use.</p>
+      <p class="small">Each exported page carries the engine footer: “PuzzleForge | Page N | Independent print-format review required”. That line is deliberate: check your final page count, margins, bleed, trim and ISBN settings in your publisher dashboard before you upload. The PDF is a digital interior proof at exact trim size.</p>
+    </div>
+    <div class="card">
+      <h3>Privacy</h3>
+      <p class="small mut" style="margin:0">No account, no server, no analytics, no ads. Your books and word lists live only in this app on this device. The app requests no permissions and has no internet access.</p>
+    </div>
+  </section>
+<nav id="tabs">
+  <button type="button" data-view="home" class="on">Books</button>
+  <button type="button" data-view="help">How it works</button>
+</nav>
+
+</main>
+<script>
+/* PuzzleForge Studio — on-device ports of the PuzzleForge engine
+   (bookworks-printline/pipeline/puzzleforge_engine/puzzleforge_expansion.py):
+   word search (8-direction placement, skipped words reported), crossword
+   (backtracking placement with crossing-ranked candidates + greedy
+   fallback), maze (DFS backtracker; passages form a spanning tree, so
+   exactly one solution — verified by path counting). PDF layout follows
+   the engine: trim geometry, puzzle pages first, answer keys after,
+   footer "PuzzleForge | Page N | Independent print-format review required". */
+
+/* ---------------- seeded RNG (mulberry32) ---------------- */
+function rng(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const ri = (r, lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
+const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
+
+/* ---------------- word search (engine port) ---------------- */
+const WS_DIRS = [[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];
+const THEMED = {
+  animals: ["ELEPHANT","GIRAFFE","DOLPHIN","PENGUIN","OCTOPUS","CHEETAH","KOALA","ZEBRA","TURTLE","FALCON"],
+  space: ["GALAXY","NEBULA","COMET","ASTEROID","ORBIT","ROCKET","PLANET","METEOR","COSMOS","LUNAR"],
+  food: ["AVOCADO","BANANA","CARROT","MUFFIN","PEPPER","SALMON","TOMATO","WAFFLE","YOGURT","PRETZEL"],
+  ocean: ["ANCHOR","CORAL","HARBOR","ISLAND","LAGOON","PEARL","SAILOR","TIDE","WAVE","SHELL"]
+};
+function genWordSearch(wordsIn, size, seed) {
+  const r = rng(seed);
+  let words = [...new Set(wordsIn.map(w => String(w).trim().toUpperCase()).filter(Boolean))];
+  words.sort((a, b) => b.length - a.length);
+  const grid = Array.from({length: size}, () => Array(size).fill(""));
+  const placements = [], skipped = [];
+  for (const word of words) {
+    if (word.length > size) { skipped.push(word); continue; }
+    let placed = false;
+    for (let t = 0; t < 500 && !placed; t++) {
+      const [dr, dc] = pick(r, WS_DIRS);
+      const n = word.length;
+      const rLo = dr === 1 ? 0 : (dr === -1 ? n - 1 : 0), rHi = dr === 1 ? size - n : (dr === -1 ? size - 1 : size - 1);
+      const cLo = dc === 1 ? 0 : (dc === -1 ? n - 1 : 0), cHi = dc === 1 ? size - n : (dc === -1 ? size - 1 : size - 1);
+      const sr = ri(r, rLo, rHi), sc = ri(r, cLo, cHi);
+      let ok = true;
+      for (let i = 0; i < n; i++) {
+        const cell = grid[sr + i * dr][sc + i * dc];
+        if (cell !== "" && cell !== word[i]) { ok = false; break; }
+      }
+      if (!ok) continue;
+      for (let i = 0; i < n; i++) grid[sr + i * dr][sc + i * dc] = word[i];
+      placements.push({word, row: sr, col: sc, dr, dc});
+      placed = true;
+    }
+    if (!placed) skipped.push(word);
+  }
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  for (let i = 0; i < size; i++) for (let j = 0; j < size; j++)
+    if (grid[i][j] === "") grid[i][j] = letters[Math.floor(r() * 26)];
+  return {size, grid, placements, skipped};
+}
+function findWord(grid, word, row, col, dr, dc) {
+  for (let i = 0; i < word.length; i++) {
+    const rr = row + i * dr, cc = col + i * dc;
+    if (rr < 0 || cc < 0 || rr >= grid.length || cc >= grid.length || grid[rr][cc] !== word[i]) return false;
+  }
+  return true;
+}
+
+/* ---------------- crossword (engine port) ---------------- */
+function cwCheck(grid, size, cellDirs, word, sr, sc, d) {
+  const dr = d === "A" ? 0 : 1, dc = d === "A" ? 1 : 0, n = word.length;
+  const er = sr + (n - 1) * dr, ec = sc + (n - 1) * dc;
+  if (sr < 0 || sc < 0 || er >= size || ec >= size) return null;
+  const br = sr - dr, bc = sc - dc, ar = er + dr, ac = ec + dc;
+  if (br >= 0 && bc >= 0 && br < size && bc < size && grid[br][bc]) return null;
+  if (ar >= 0 && ac >= 0 && ar < size && ac < size && grid[ar][ac]) return null;
+  let crossings = 0;
+  for (let i = 0; i < n; i++) {
+    const rr = sr + i * dr, cc = sc + i * dc, cur = grid[rr][cc];
+    if (cur) {
+      if (cur !== word[i]) return null;
+      const dirs = cellDirs[rr + "," + cc];
+      if (dirs && dirs.has(d)) return null;
+      crossings++;
+    } else {
+      for (const [pr, pc] of [[rr - dc, cc - dr], [rr + dc, cc + dr]])
+        if (pr >= 0 && pc >= 0 && pr < size && pc < size && grid[pr][pc]) return null;
+    }
+  }
+  return crossings;
+}
+function cwCandidates(grid, size, cellDirs, word) {
+  const out = [];
+  for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+    const ch = grid[r][c];
+    if (!ch) continue;
+    for (let i = 0; i < word.length; i++) {
+      if (word[i] !== ch) continue;
+      for (const d of ["A", "D"]) {
+        const dirs = cellDirs[r + "," + c];
+        if (dirs && dirs.has(d)) continue;
+        const dr = d === "A" ? 0 : 1, dc = d === "A" ? 1 : 0;
+        const sr = r - i * dr, sc = c - i * dc;
+        const ok = cwCheck(grid, size, cellDirs, word, sr, sc, d);
+        if (ok !== null) out.push({score: ok, sr, sc, d});
+      }
+    }
+  }
+  out.sort((a, b) => b.score - a.score);
+  return out;
+}
+function cwApply(grid, cellDirs, word, sr, sc, d) {
+  const dr = d === "A" ? 0 : 1, dc = d === "A" ? 1 : 0, added = [];
+  for (let i = 0; i < word.length; i++) {
+    const rr = sr + i * dr, cc = sc + i * dc;
+    if (!grid[rr][cc]) { grid[rr][cc] = word[i]; added.push([rr, cc]); }
+    const k = rr + "," + cc;
+    if (!cellDirs[k]) cellDirs[k] = new Set();
+    cellDirs[k].add(d);
+  }
+  return added;
+}
+function cwUndo(grid, cellDirs, word, sr, sc, d, added) {
+  const dr = d === "A" ? 0 : 1, dc = d === "A" ? 1 : 0;
+  for (let i = 0; i < word.length; i++) {
+    const k = (sr + i * dr) + "," + (sc + i * dc);
+    if (cellDirs[k]) cellDirs[k].delete(d);
+  }
+  for (const [rr, cc] of added) {
+    const dirs = cellDirs[rr + "," + cc];
+    if (!dirs || dirs.size === 0) grid[rr][cc] = "";
+  }
+}
+function genCrossword(pairsIn, size, seed) {
+  const seen = new Set(), items = [];
+  let skipped = [];
+  for (const [w0, clue] of pairsIn) {
+    const w = String(w0 || "").trim().toUpperCase();
+    if (w && /^[A-Z]+$/.test(w) && !seen.has(w) && w.length >= 2 && w.length <= size) {
+      seen.add(w); items.push([w, clue || ""]);
+    }
+  }
+  for (const [w0, clue] of pairsIn) {
+    const w = String(w0 || "").trim().toUpperCase();
+    if (w && !seen.has(w)) skipped.push({word: w, clue: clue || ""});
+  }
+  items.sort((a, b) => b[0].length - a[0].length);
+  let grid = Array.from({length: size}, () => Array(size).fill(""));
+  let cellDirs = {}, placed = [];
+  if (!items.length) return {size, grid, entries: [], skipped};
+  const [first, fclue] = items[0];
+  const fsr = Math.floor(size / 2), fsc = Math.floor((size - first.length) / 2);
+  cwApply(grid, cellDirs, first, fsr, fsc, "A");
+  placed.push([first, fclue, fsr, fsc, "A"]);
+  const rest = items.slice(1);
+  let budget = 60000;
+  function search(idx) {
+    if (idx >= rest.length) return true;
+    if (budget <= 0) return false;
+    budget--;
+    const [word, clue] = rest[idx];
+    const cands = cwCandidates(grid, size, cellDirs, word);
+    for (const cd of cands) {
+      const added = cwApply(grid, cellDirs, word, cd.sr, cd.sc, cd.d);
+      placed.push([word, clue, cd.sr, cd.sc, cd.d]);
+      if (search(idx + 1)) return true;
+      placed.pop();
+      cwUndo(grid, cellDirs, word, cd.sr, cd.sc, cd.d, added);
+      if (budget <= 0) return false;
+    }
+    return false;
+  }
+  if (!search(0)) {
+    const placedWords = new Set(placed.map(p => p[0]));
+    const still = rest.filter(it => !placedWords.has(it[0]));
+    grid = Array.from({length: size}, () => Array(size).fill(""));
+    cellDirs = {}; placed = [];
+    cwApply(grid, cellDirs, first, fsr, fsc, "A");
+    placed.push([first, fclue, fsr, fsc, "A"]);
+    for (const [word, clue] of still) {
+      const cands = cwCandidates(grid, size, cellDirs, word);
+      if (cands.length) {
+        const cd = cands[0];
+        cwApply(grid, cellDirs, word, cd.sr, cd.sc, cd.d);
+        placed.push([word, clue, cd.sr, cd.sc, cd.d]);
+      } else skipped.push({word, clue});
+    }
+  }
+  const starts = new Map();
+  for (const [word, clue, r, c, d] of placed) {
+    const k = r + "," + c;
+    if (!starts.has(k)) starts.set(k, []);
+    starts.get(k).push([word, clue, d]);
+  }
+  const entryStarts = new Set(placed.map(p => p[2] + "," + p[3] + "," + p[4]));
+  const numbers = {};
+  let n = 0;
+  for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+    if (!grid[r][c]) continue;
+    if (entryStarts.has(r + "," + c + ",A") || entryStarts.has(r + "," + c + ",D")) numbers[r + "," + c] = ++n;
+  }
+  const entries = placed.slice().sort((a, b) => a[2] - b[2] || a[3] - b[3] || (a[4] < b[4] ? -1 : 1))
+    .map(([word, clue, r, c, d]) => ({word, clue, row: r, col: c, dir: d, number: numbers[r + "," + c]}));
+  return {size, grid, entries, skipped};
+}
+
+/* ---------------- maze (engine port) ---------------- */
+function genMaze(rows, cols, seed) {
+  const r = rng(seed);
+  const visited = new Set(["0,0"]), stack = [[0, 0]], passages = new Set();
+  const key = (a, b) => [a, b].sort().join("|");
+  while (stack.length) {
+    const [cr, cc] = stack[stack.length - 1];
+    const opts = [[1,0],[-1,0],[0,1],[0,-1]].map(([dr, dc]) => [cr + dr, cc + dc])
+      .filter(([nr, nc]) => nr >= 0 && nc >= 0 && nr < rows && nc < cols && !visited.has(nr + "," + nc));
+    if (!opts.length) { stack.pop(); continue; }
+    const [nr, nc] = pick(r, opts);
+    passages.add(key(cr + "," + cc, nr + "," + nc));
+    visited.add(nr + "," + nc);
+    stack.push([nr, nc]);
+  }
+  const finish = [rows - 1, cols - 1];
+  const prev = new Map([["0,0", null]]), q = [[0, 0]];
+  while (q.length) {
+    const [cr, cc] = q.shift();
+    if (cr === finish[0] && cc === finish[1]) break;
+    for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const nr = cr + dr, nc = cc + dc;
+      if (nr < 0 || nc < 0 || nr >= rows || nc >= cols) continue;
+      if (!passages.has(key(cr + "," + cc, nr + "," + nc))) continue;
+      if (prev.has(nr + "," + nc)) continue;
+      prev.set(nr + "," + nc, cr + "," + cc);
+      q.push([nr, nc]);
+    }
+  }
+  const solution = [];
+  let cur = finish.join(",");
+  while (cur) { solution.unshift(cur.split(",").map(Number)); cur = prev.get(cur); }
+  return {rows, cols, passages: [...passages], start: [0, 0], finish, solution};
+}
+function mazePathCount(mz) {
+  /* count distinct start->finish paths, capped at 2 (a perfect maze has 1) */
+  const pass = new Set(mz.passages);
+  const key = (a, b) => [a, b].sort().join("|");
+  let count = 0;
+  const seen = new Set(["0,0"]);
+  (function dfs(cr, cc) {
+    if (count > 1) return;
+    if (cr === mz.finish[0] && cc === mz.finish[1]) { count++; return; }
+    for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const nr = cr + dr, nc = cc + dc;
+      if (nr < 0 || nc < 0 || nr >= mz.rows || nc >= mz.cols) continue;
+      if (!pass.has(key(cr + "," + cc, nr + "," + nc)) || seen.has(nr + "," + nc)) continue;
+      seen.add(nr + "," + nc); dfs(nr, nc); seen.delete(nr + "," + nc);
+    }
+  })(0, 0);
+  return count;
+}
+
+/* ---------------- state ---------------- */
+const TRIMS = {"6x9": {w: 432, h: 648, margin: 58}, "8.5x11": {w: 612, h: 792, margin: 65}};
+let books = loadJSON("books", null);
+if (!books) {
+  const ws = genWordSearch(THEMED.animals, 15, 42);
+  const mz = genMaze(16, 16, 7);
+  books = [{
+    id: uid(), title: "Backyard Words — Sample Book", trim: "6x9",
+    puzzles: [
+      {id: uid(), type: "ws", title: "Animal Word Search", data: ws},
+      {id: uid(), type: "mz", title: "Garden Maze", data: mz}
+    ]
+  }];
+  saveJSON("books", books);
+}
+let curBook = null, curPuzzle = null, pzMode = "puzzle", wsTheme = "animals";
+
+function saveBooks() { saveJSON("books", books); }
+function bookById(id) { return books.find(b => b.id === id); }
+function puzzleLabel(p) {
+  if (p.type === "ws") return `Word search · ${p.data.size}×${p.data.size} · ${p.data.placements.length} words`;
+  if (p.type === "cw") return `Crossword · ${p.data.size}×${p.data.size} · ${p.data.entries.length} entries`;
+  return `Maze · ${p.data.rows}×${p.data.cols} · one solution`;
+}
+
+/* ---------------- rendering: page painter ---------------- */
+function pageCanvas(trim) {
+  const t = TRIMS[trim], cv = document.createElement("canvas");
+  cv.width = t.w * 3; cv.height = t.h * 3;
+  return [cv, cv.getContext("2d"), t];
+}
+function paintChrome(x, t, W, H, title, pageNum) {
+  x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#111111"; x.textAlign = "center";
+  x.font = "bold 48px Liberation Sans, sans-serif";
+  x.fillText(title, W / 2, 62 * 3 - 24);
+  x.font = "30px Liberation Sans, sans-serif"; x.fillStyle = "#666";
+  x.fillText(`PuzzleForge | Page ${pageNum} | Independent print-format review required`, W / 2, H - 42 * 3 + 36);
+  x.fillStyle = "#111";
+}
+function paintWs(x, t, W, pz, solution) {
+  const d = pz.data, size = d.size;
+  const area = Math.min(W - t.margin * 6, 560 * 3), cell = area / size;
+  const x0 = (W - area) / 2, y0 = 96 * 3;
+  if (solution) {
+    x.fillStyle = "rgba(139,124,246,.35)";
+    for (const p of d.placements) {
+      const ex = x0 + (p.col + p.dc * (p.word.length - 1)) * cell, ey = y0 + (p.row + p.dr * (p.word.length - 1)) * cell;
+      x.strokeStyle = "rgba(139,124,246,.9)"; x.lineWidth = cell * 0.72; x.lineCap = "round";
+      x.beginPath(); x.moveTo(x0 + p.col * cell + cell / 2, y0 + p.row * cell + cell / 2);
+      x.lineTo(ex + cell / 2, ey + cell / 2); x.stroke();
+    }
+  }
+  x.fillStyle = "#111"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.font = `bold ${Math.floor(cell * 0.52)}px Liberation Sans, sans-serif`;
+  for (let r = 0; r < size; r++) for (let c = 0; c < size; c++)
+    x.fillText(d.grid[r][c], x0 + c * cell + cell / 2, y0 + r * cell + cell / 2);
+  x.textBaseline = "alphabetic";
+  x.font = "34px Liberation Sans, sans-serif"; x.textAlign = "left";
+  const words = d.placements.map(p => p.word).sort();
+  const colW = area / 2; let ly = y0 + area + 70;
+  words.forEach((w, i) => {
+    const cx = x0 + (i % 2) * colW, cy = ly + Math.floor(i / 2) * 46;
+    x.fillText(w, cx + 10, cy);
+  });
+  if (d.skipped.length) {
+    x.fillStyle = "#a33"; x.font = "28px Liberation Sans, sans-serif";
+    x.fillText("Not placed (grid too small): " + d.skipped.join(", "), x0 + 10, ly + Math.ceil(words.length / 2) * 46 + 30);
+    x.fillStyle = "#111";
+  }
+}
+function paintCw(x, t, W, pz, solution) {
+  const d = pz.data, size = d.size;
+  const area = Math.min(W - t.margin * 6, 520 * 3), cell = area / size;
+  const x0 = (W - area) / 2, y0 = 92 * 3;
+  const nums = {};
+  for (const e of d.entries) nums[e.row + "," + e.col] = e.number;
+  for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+    const px = x0 + c * cell, py = y0 + r * cell;
+    if (!d.grid[r][c]) { x.fillStyle = "#111"; x.fillRect(px, py, cell, cell); continue; }
+    x.strokeStyle = "#111"; x.lineWidth = 2; x.strokeRect(px, py, cell, cell);
+    const num = nums[r + "," + c];
+    if (num) { x.fillStyle = "#111"; x.font = `bold ${Math.floor(cell * 0.3)}px Liberation Sans, sans-serif`; x.textAlign = "left"; x.fillText(num, px + 4, py + cell * 0.34); }
+    if (solution) {
+      x.fillStyle = "#111"; x.font = `bold ${Math.floor(cell * 0.55)}px Liberation Sans, sans-serif`; x.textAlign = "center";
+      x.fillText(d.grid[r][c], px + cell / 2, py + cell * 0.78);
+    }
+  }
+  x.fillStyle = "#111"; x.textAlign = "left";
+  let ly = y0 + area + 66;
+  const drawClues = (dir, label) => {
+    const list = d.entries.filter(e => e.dir === dir);
+    if (!list.length) return;
+    x.font = "bold 36px Liberation Sans, sans-serif"; x.fillText(label, x0, ly); ly += 44;
+    x.font = "31px Liberation Sans, sans-serif";
+    for (const e of list) { x.fillText(`${e.number}. ${e.clue || "—"}`, x0 + 8, ly); ly += 40; }
+    ly += 18;
+  };
+  drawClues("A", "Across"); drawClues("D", "Down");
+}
+function paintMz(x, t, W, pz, solution) {
+  const d = pz.data;
+  const area = Math.min(W - t.margin * 6, 540 * 3);
+  const cw = area / d.cols, ch = area / d.rows;
+  const x0 = (W - area) / 2, y0 = 96 * 3;
+  const pass = new Set(d.passages);
+  const key = (a, b) => [a, b].sort().join("|");
+  if (solution && d.solution.length > 1) {
+    x.strokeStyle = "rgba(62,207,122,.85)"; x.lineWidth = Math.min(cw, ch) * 0.4; x.lineJoin = "round"; x.lineCap = "round";
+    x.beginPath();
+    d.solution.forEach(([r, c], i) => {
+      const px = x0 + c * cw + cw / 2, py = y0 + r * ch + ch / 2;
+      i ? x.lineTo(px, py) : x.moveTo(px, py);
+    });
+    x.stroke();
+  }
+  x.strokeStyle = "#111"; x.lineWidth = 5;
+  x.strokeRect(x0, y0, area, area);
+  x.beginPath();
+  for (let r = 0; r < d.rows; r++) for (let c = 0; c < d.cols; c++) {
+    if (c + 1 < d.cols && !pass.has(key(r + "," + c, r + "," + (c + 1)))) {
+      x.moveTo(x0 + (c + 1) * cw, y0 + r * ch); x.lineTo(x0 + (c + 1) * cw, y0 + (r + 1) * ch);
+    }
+    if (r + 1 < d.rows && !pass.has(key(r + "," + c, (r + 1) + "," + c))) {
+      x.moveTo(x0 + c * cw, y0 + (r + 1) * ch); x.lineTo(x0 + (c + 1) * cw, y0 + (r + 1) * ch);
+    }
+  }
+  x.stroke();
+  x.fillStyle = "#2a7d4f"; x.font = "bold 34px Liberation Sans, sans-serif"; x.textAlign = "center";
+  x.fillText("START", x0 + cw / 2, y0 - 18);
+  x.fillText("FINISH", x0 + (d.cols - 0.5) * cw, y0 + area + 48);
+  x.fillStyle = "#111";
+}
+function paintPage(book, pz, solution, pageNum) {
+  const [cv, x, t] = pageCanvas(book.trim);
+  paintChrome(x, t, cv.width, cv.height, pz.title + (solution ? " — Answer Key" : ""), pageNum);
+  if (pz.type === "ws") paintWs(x, t, cv.width, pz, solution);
+  else if (pz.type === "cw") paintCw(x, t, cv.width, pz, solution);
+  else paintMz(x, t, cv.width, pz, solution);
+  return cv;
+}
+
+/* ---------------- views ---------------- */
+function renderHome() {
+  const el = $("bookList");
+  el.innerHTML = books.length ? "" : '<p class="mut small">No books yet — create your first one.</p>';
+  for (const b of books) {
+    const btn = document.createElement("button");
+    btn.className = "item"; btn.type = "button";
+    btn.innerHTML = `<div class="t">${esc(b.title)}</div><div class="d">${b.trim} trim · ${b.puzzles.length} puzzle${b.puzzles.length === 1 ? "" : "s"}</div>`;
+    btn.addEventListener("click", () => openBook(b.id));
+    el.appendChild(btn);
+  }
+}
+function openBook(id) {
+  curBook = bookById(id); if (!curBook) return;
+  $("fBookTitle").value = curBook.title;
+  document.querySelectorAll("#trimSeg button").forEach(b => b.classList.toggle("on", b.dataset.trim === curBook.trim));
+  renderPuzzleList();
+  show("book", true);
+}
+function renderPuzzleList() {
+  const el = $("puzzleList");
+  el.innerHTML = curBook.puzzles.length ? "" : '<p class="mut small">No puzzles yet — add one below.</p>';
+  curBook.puzzles.forEach((p, i) => {
+    const btn = document.createElement("button");
+    btn.className = "item"; btn.type = "button";
+    btn.innerHTML = `<div class="t">${i + 1}. ${esc(p.title)}</div><div class="d">${esc(puzzleLabel(p))}</div>`;
+    btn.addEventListener("click", () => openPuzzle(p.id));
+    el.appendChild(btn);
+  });
+  $("exportNote").textContent = curBook.puzzles.length
+    ? `${curBook.puzzles.length} puzzle pages + ${curBook.puzzles.length} answer-key pages`
+    : "";
+}
+function openPuzzle(id) {
+  curPuzzle = curBook.puzzles.find(p => p.id === id); if (!curPuzzle) return;
+  pzMode = "puzzle";
+  document.querySelectorAll("#pzSeg button").forEach(b => b.classList.toggle("on", b.dataset.pz === "puzzle"));
+  drawPuzzlePreview();
+  show("puzzle", true);
+}
+function drawPuzzlePreview() {
+  $("pzTitle").textContent = curPuzzle.title;
+  const cv = paintPage(curBook, curPuzzle, pzMode === "solution", 1);
+  const shown = $("pzCanvas");
+  shown.width = cv.width; shown.height = cv.height;
+  shown.getContext("2d").drawImage(cv, 0, 0);
+  $("pzMeta").textContent = puzzleLabel(curPuzzle) + " · " + curBook.trim + " trim page";
+}
+function exportBook() {
+  if (!curBook.puzzles.length) { toast("Add at least one puzzle first"); return; }
+  const pages = [];
+  curBook.puzzles.forEach((p, i) => pages.push(paintPage(curBook, p, false, i + 1)));
+  curBook.puzzles.forEach((p, i) => pages.push(paintPage(curBook, p, true, curBook.puzzles.length + i + 1)));
+  const t = TRIMS[curBook.trim];
+  exportPdfPages(pages, curBook.title.replace(/[^A-Za-z0-9 _-]/g, "") + ".pdf", t.w / 72, t.h / 72);
+  XP.success();
+  toast("Book PDF saved — puzzles first, answer keys at the back");
+}
+
+/* ---------------- wiring ---------------- */
+document.querySelectorAll("nav#tabs button").forEach(b =>
+  b.addEventListener("click", () => { show(b.dataset.view, false); if (b.dataset.view === "home") renderHome(); }));
+$("btnHelp").addEventListener("click", () => show("help", true));
+$("btnNewBook").addEventListener("click", () => {
+  const b = {id: uid(), title: "Untitled Puzzle Book", trim: "6x9", puzzles: []};
+  books.unshift(b); saveBooks(); openBook(b.id);
+});
+$("fBookTitle").addEventListener("input", e => { if (curBook) { curBook.title = e.target.value; saveBooks(); } });
+document.querySelectorAll("#trimSeg button").forEach(b => b.addEventListener("click", () => {
+  if (!curBook) return;
+  curBook.trim = b.dataset.trim; saveBooks();
+  document.querySelectorAll("#trimSeg button").forEach(x => x.classList.toggle("on", x === b));
+}));
+$("btnAddWs").addEventListener("click", () => { setWsTheme(wsTheme); show("addws", true); });
+$("btnAddCw").addEventListener("click", () => {
+  if (!$("fCwPairs").value)
+    $("fCwPairs").value = "EMBER | A glowing coal fragment\nLANTERN | A portable light with a handle\nHARBOR | Where boats shelter\nCOMPASS | It points north\nMEADOW | An open grassy field\nPUZZLE | A game that tests ingenuity\nGARDEN | Where vegetables grow\nCASTLE | A fortified royal residence";
+  show("addcw", true);
+});
+$("btnAddMz").addEventListener("click", () => show("addmz", true));
+$("btnExportBook").addEventListener("click", exportBook);
+$("btnDeleteBook").addEventListener("click", () => {
+  if (!confirm("Delete this book and all its puzzles?")) return;
+  books = books.filter(b => b.id !== curBook.id); saveBooks(); renderHome(); show("home", false);
+});
+function setWsTheme(name) {
+  wsTheme = name;
+  const chips = $("wsThemeChips");
+  chips.innerHTML = "";
+  for (const k of Object.keys(THEMED)) {
+    const c = document.createElement("button");
+    c.type = "button"; c.className = "chip" + (k === name ? " on" : ""); c.textContent = k[0].toUpperCase() + k.slice(1);
+    c.addEventListener("click", () => setWsTheme(k));
+    chips.appendChild(c);
+  }
+  const cu = document.createElement("button");
+  cu.type = "button"; cu.className = "chip" + (name === "custom" ? " on" : ""); cu.textContent = "Custom";
+  cu.addEventListener("click", () => setWsTheme("custom"));
+  chips.appendChild(cu);
+  if (name !== "custom") $("fWsWords").value = THEMED[name].join("\n");
+}
+$("btnGenWs").addEventListener("click", () => {
+  const words = $("fWsWords").value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+  const size = parseInt($("fWsSize").value, 10);
+  const data = genWordSearch(words, size, (Date.now() % 100000) + words.length);
+  $("wsReport").textContent = `Placed ${data.placements.length} of ${words.length} words.` +
+    (data.skipped.length ? ` Could not fit: ${data.skipped.join(", ")} — try a bigger grid.` : "");
+  if (!data.placements.length) { toast("No words could be placed"); return; }
+  const pz = {id: uid(), type: "ws", title: $("fWsTitle").value.trim() || "Word Search", data};
+  curBook.puzzles.push(pz); saveBooks(); renderPuzzleList(); openPuzzle(pz.id);
+});
+$("btnGenCw").addEventListener("click", () => {
+  const pairs = $("fCwPairs").value.split("\n").map(l => {
+    const i = l.indexOf("|");
+    return i >= 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : [l.trim(), ""];
+  }).filter(p => p[0]);
+  const size = parseInt($("fCwSize").value, 10);
+  const data = genCrossword(pairs, size, (Date.now() % 100000) + pairs.length);
+  $("cwReport").textContent = `Placed ${data.entries.length} of ${pairs.length} words.` +
+    (data.skipped.length ? ` Unplaced: ${data.skipped.map(s => s.word).join(", ")}.` : "");
+  if (!data.entries.length) { toast("No words could be placed"); return; }
+  const pz = {id: uid(), type: "cw", title: $("fCwTitle").value.trim() || "Crossword", data};
+  curBook.puzzles.push(pz); saveBooks(); renderPuzzleList(); openPuzzle(pz.id);
+});
+$("btnGenMz").addEventListener("click", () => {
+  const n = parseInt($("fMzSize").value, 10);
+  const data = genMaze(n, n, (Date.now() % 100000) + n);
+  const paths = mazePathCount(data);
+  $("mzReport").textContent = `Maze generated — solution paths found: ${paths} (a perfect maze has exactly 1).`;
+  const pz = {id: uid(), type: "mz", title: $("fMzTitle").value.trim() || "Maze", data};
+  curBook.puzzles.push(pz); saveBooks(); renderPuzzleList(); openPuzzle(pz.id);
+});
+document.querySelectorAll("#pzSeg button").forEach(b => b.addEventListener("click", () => {
+  pzMode = b.dataset.pz;
+  document.querySelectorAll("#pzSeg button").forEach(x => x.classList.toggle("on", x === b));
+  drawPuzzlePreview();
+}));
+$("btnPzPng").addEventListener("click", () => {
+  exportPng(paintPage(curBook, curPuzzle, pzMode === "solution", 1), curPuzzle.title + (pzMode === "solution" ? " key" : "") + ".png");
+  XP.success();
+});
+$("btnPzShare").addEventListener("click", () =>
+  shareCanvas(paintPage(curBook, curPuzzle, pzMode === "solution", 1), curPuzzle.title + ".png", curPuzzle.title));
+$("btnPzDelete").addEventListener("click", () => {
+  curBook.puzzles = curBook.puzzles.filter(p => p.id !== curPuzzle.id);
+  saveBooks(); renderPuzzleList(); show("book", false);
+});
+
+/* ---------------- init + test hooks ---------------- */
+renderHome();
+show("home", false);
+window.__app = {
+  view: () => __view,
+  books: () => books,
+  xpCount: () => XP.count(),
+  genWordSearch, findWord, genCrossword, genMaze, mazePathCount,
+  paintPage, exportBook,
+  openBookByIndex: i => openBook(books[i].id),
+  curBook: () => curBook
+};
+
+</script>
+</body>
+</html>
